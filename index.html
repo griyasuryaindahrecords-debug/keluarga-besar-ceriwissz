@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Keluarga Besar Ceriwis</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;800&display=swap');
+        
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #000;
+            background-image: linear-gradient(rgba(0,0,0,0.85), rgba(0,0,0,0.85)), url('https://www.dropbox.com/scl/fi/we7i5vepkqhmwpif47gvg/WhatsApp-Image-2026-03-21-at-21.57.42.jpeg?rlkey=5jujt0jjduo7b51u5i5dlsm3q&raw=1');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            color: white;
+            margin: 0;
+            overflow-x: hidden;
+        }
+
+        #booting {
+            position: fixed; inset: 0; background: #000; z-index: 999;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            transition: opacity 1s ease, visibility 1s;
+        }
+
+        .logo-anim {
+            width: 100px; height: 100px; border-radius: 50%; border: 3px solid #90EE90;
+            object-fit: cover; animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(144, 238, 144, 0.4); }
+            70% { transform: scale(1.05); box-shadow: 0 0 0 15px rgba(144, 238, 144, 0); }
+            100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(144, 238, 144, 0); }
+        }
+
+        .glass {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .insta-post {
+            background: rgba(20, 20, 20, 0.8);
+            border-radius: 25px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            margin-bottom: 24px;
+            overflow: hidden;
+            animation: slideUp 0.8s ease forwards;
+        }
+
+        .post-media-container { position: relative; width: 100%; background: #000; }
+        .post-media { width: 100%; height: auto; max-height: 85vh; display: block; object-fit: contain; }
+
+        .video-controls {
+            position: absolute; bottom: 0; left: 0; right: 0;
+            background: linear-gradient(transparent, rgba(0,0,0,0.7));
+            padding: 20px 15px 10px 15px; opacity: 0; transition: opacity 0.3s;
+        }
+        .post-media-container:hover .video-controls { opacity: 1; }
+
+        .progress-bar {
+            width: 100%; height: 4px; background: rgba(255,255,255,0.2);
+            border-radius: 2px; cursor: pointer; position: relative; margin-bottom: 10px;
+        }
+        .progress-filled { height: 100%; background: #90EE90; border-radius: 2px; width: 0%; }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(40px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .overlay {
+            position: fixed; inset: 0; background: rgba(0,0,0,0.85);
+            backdrop-filter: blur(15px); z-index: 600;
+            display: flex; align-items: center; justify-content: center; padding: 20px;
+        }
+
+        #notification {
+            position: fixed; top: 20px; left: 50%; transform: translateX(-50%) translateY(-100px);
+            z-index: 1000; transition: transform 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .show-notif { transform: translateX(-50%) translateY(0) !important; }
+
+        .heart-active { fill: #ff4d4d; color: #ff4d4d !important; animation: heartBeat 0.3s ease; }
+        @keyframes heartBeat { 0% { transform: scale(1); } 50% { transform: scale(1.3); } 100% { transform: scale(1); } }
+
+        .menu-btn {
+            width: 100%; padding: 12px; text-align: center; font-size: 11px;
+            font-weight: 800; text-transform: uppercase; letter-spacing: 0.1em;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+        .menu-btn:last-child { border-bottom: none; }
+
+        .comment-item { border-left: 1px solid rgba(144, 238, 144, 0.1); padding-left: 12px; margin-top: 8px; }
+        .comment-reply { margin-left: 20px; font-size: 0.9em; }
+    </style>
+</head>
+<body>
+
+    <!-- NOTIFIKASI -->
+    <div id="notification" class="glass px-6 py-3 rounded-full flex items-center gap-3 border-green-300/50">
+        <div class="bg-green-300 rounded-full p-1"><i data-lucide="check" class="w-3 h-3 text-black"></i></div>
+        <p id="notifMessage" class="text-[10px] font-bold uppercase tracking-widest text-white"></p>
+    </div>
+
+    <!-- BOOTING -->
+    <div id="booting">
+        <img src="https://www.dropbox.com/scl/fi/we7i5vepkqhmwpif47gvg/WhatsApp-Image-2026-03-21-at-21.57.42.jpeg?rlkey=5jujt0jjduo7b51u5i5dlsm3q&raw=1" class="logo-anim">
+        <h1 class="mt-6 text-xl font-black tracking-[0.3em] uppercase text-white text-center">
+            Keluarga Besar<br><span class="text-green-300 text-sm">Ceriwis</span>
+        </h1>
+    </div>
+
+    <!-- LOGIN -->
+    <div id="registration" class="fixed inset-0 z-[500] glass flex flex-col items-center justify-center p-6 hidden">
+        <div class="glass p-8 rounded-[2rem] max-w-xs w-full text-center">
+            <h2 class="text-lg font-black uppercase tracking-widest mb-6">Akses Masuk</h2>
+            <div class="space-y-3">
+                <input id="userNameInput" type="text" placeholder="Nama Anda" class="w-full bg-white/5 border border-white/20 rounded-xl py-3 px-4 text-[11px] text-center outline-none focus:border-green-300 text-white font-bold">
+                <input id="passCodeInput" type="password" placeholder="Kode Rahasia" class="w-full bg-white/5 border border-white/20 rounded-xl py-3 px-4 text-[11px] text-center outline-none focus:border-green-300 text-white font-bold">
+                <button onclick="processLogin()" class="w-full bg-green-300 text-black font-black uppercase py-3 rounded-xl text-[10px]">Masuk</button>
+                <p id="errorMessage" class="text-red-400 text-[8px] uppercase font-bold hidden">Gagal!</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- MAIN APP -->
+    <div id="app" class="hidden opacity-0 transition-opacity duration-1000">
+        <header class="sticky top-0 z-50 p-4 glass flex justify-between items-center">
+            <div class="flex items-center gap-3">
+                <button id="backBtn" class="hidden" onclick="goBack()"><i data-lucide="arrow-left" class="w-6 h-6"></i></button>
+                <div>
+                    <h2 id="mainTitle" class="font-extrabold text-[10px] uppercase tracking-widest text-green-300">Keluarga Ceriwis</h2>
+                    <p id="userWelcome" class="text-[7px] text-white/40 font-bold uppercase"></p>
+                </div>
+            </div>
+            <button onclick="openUpload()" class="bg-green-300/20 p-2 rounded-lg"><i data-lucide="plus" class="w-5 h-5 text-green-300"></i></button>
+        </header>
+
+        <!-- CATEGORY VIEW -->
+        <main id="category-view" class="p-6">
+            <div class="grid grid-cols-2 gap-4">
+                <!-- Ziarah -->
+                <div onclick="openFeed('Ziarah')" class="glass rounded-[2rem] p-3 text-center transition-transform hover:scale-105">
+                    <img src="https://www.dropbox.com/scl/fi/ubgxgdbu2futwul9xlbc8/WhatsApp-Image-2026-03-21-at-22.03.34.jpeg?rlkey=g2eqqgd2pfqs3xby0j3du5x95&raw=1" class="rounded-2xl aspect-square object-cover mb-2">
+                    <span class="font-bold text-[9px] uppercase tracking-widest">Ziarah</span>
+                </div>
+                <!-- Idul Fitri -->
+                <div onclick="openFeed('Idul Fitri')" class="glass rounded-[2rem] p-3 text-center transition-transform hover:scale-105">
+                    <img src="https://www.dropbox.com/scl/fi/8lq1zv04r5u2f7gezuv05/WhatsApp-Image-2026-03-21-at-22.06.22.jpeg?rlkey=n1grjbn8gz9klhsj025enqul6&raw=1" class="rounded-2xl aspect-square object-cover mb-2">
+                    <span class="font-bold text-[9px] uppercase tracking-widest">Idul Fitri</span>
+                </div>
+                <!-- Idul Adha (PERBAIKAN LINK THUMBNAIL) -->
+                <div onclick="openFeed('Idul Adha')" class="glass rounded-[2rem] p-3 text-center transition-transform hover:scale-105">
+                    <img src="https://www.dropbox.com/scl/fi/8lq1zv04r5u2f7gezuv05/WhatsApp-Image-2026-03-21-at-22.06.22.jpeg?rlkey=n1grjbn8gz9klhsj025enqul6&raw=1" class="rounded-2xl aspect-square object-cover mb-2">
+                    <span class="font-bold text-[9px] uppercase tracking-widest text-yellow-200">Idul Adha</span>
+                </div>
+                <!-- Tiktokan -->
+                <div onclick="openFeed('Tiktokan')" class="glass rounded-[2rem] p-3 text-center transition-transform hover:scale-105">
+                    <img src="https://www.dropbox.com/scl/fi/ikef2q9euiuwdmkt7w9sc/WhatsApp-Image-2026-03-21-at-22.11.12.jpeg?rlkey=pw8pmjmdn6tkuffjr82fjrnqr&raw=1" class="rounded-2xl aspect-square object-cover mb-2">
+                    <span class="font-bold text-[9px] uppercase tracking-widest">Tiktokan</span>
+                </div>
+                <!-- Lainnya -->
+                <div onclick="openFeed('Acara Lainnya')" class="glass rounded-[2rem] p-3 text-center col-span-2 transition-transform hover:scale-105">
+                    <img src="https://www.dropbox.com/scl/fi/3l118t886ug5zf32i8rzw/WhatsApp-Image-2026-03-21-at-22.12.34.jpeg?rlkey=w7rc2y99g7jk1jqyxtcls8k1m&raw=1" class="rounded-2xl h-24 w-full object-cover mb-2">
+                    <span class="font-bold text-[9px] uppercase tracking-widest">Lainnya</span>
+                </div>
+            </div>
+        </main>
+
+        <main id="feed-view" class="hidden pb-24 px-4 pt-6 max-w-xl mx-auto">
+            <div id="posts-container"></div>
+        </main>
+    </div>
+
+    <!-- MODAL KOMENTAR -->
+    <div id="commentModal" class="overlay hidden" onclick="closeComments()">
+        <div class="glass w-full max-w-md h-[80vh] rounded-t-[3rem] flex flex-col mt-auto relative" onclick="event.stopPropagation()">
+            <div class="p-6 text-center border-b border-white/5">
+                <div class="w-12 h-1 bg-white/20 rounded-full mx-auto mb-4"></div>
+                <h3 class="text-[10px] font-black uppercase tracking-widest text-green-300">Komentar</h3>
+            </div>
+            
+            <div id="commentsList" class="flex-1 overflow-y-auto p-6 space-y-6">
+                <!-- Komentar diinject via JS -->
+            </div>
+
+            <div class="p-4 bg-black/40 border-t border-white/5">
+                <div id="replyingIndicator" class="hidden text-[8px] text-green-300 font-bold mb-2 uppercase flex justify-between items-center px-2">
+                    <span>Membalas <span id="replyTargetName"></span>...</span>
+                    <button onclick="cancelReply()" class="text-white/40 underline">Batal</button>
+                </div>
+                <div class="flex gap-3">
+                    <input id="commentInput" type="text" placeholder="Tulis komentar..." class="flex-1 bg-white/5 border border-white/10 rounded-full px-5 py-3 text-[10px] text-white outline-none focus:border-green-300">
+                    <button onclick="postComment()" class="bg-green-300 text-black p-3 rounded-full"><i data-lucide="send" class="w-4 h-4"></i></button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL MENU TITIK TIGA -->
+    <div id="menuModal" class="overlay hidden" onclick="closeMenu()">
+        <div class="glass w-full max-w-[250px] rounded-[2rem] overflow-hidden" onclick="event.stopPropagation()">
+            <div id="menuContent" class="flex flex-col"></div>
+            <button onclick="closeMenu()" class="menu-btn text-red-400 bg-white/5">Tutup</button>
+        </div>
+    </div>
+
+    <!-- UPLOAD MODAL -->
+    <div id="uploadModal" class="overlay hidden">
+        <div class="glass w-full max-w-xs rounded-[2rem] p-6 relative text-center">
+            <button onclick="closeUpload()" class="absolute top-4 right-4 opacity-30"><i data-lucide="x" class="w-5 h-5"></i></button>
+            <h3 class="text-sm font-black uppercase mb-6 text-green-300">Upload Momen</h3>
+            <div class="space-y-3">
+                <input id="uploadTitle" type="text" placeholder="Caption..." class="w-full bg-white/5 border border-white/10 rounded-xl py-3 px-4 text-[10px] text-white outline-none">
+                <label for="fileInput" class="w-full bg-white/5 border border-white/10 border-dashed rounded-xl py-6 flex flex-col items-center justify-center cursor-pointer">
+                    <i data-lucide="upload-cloud" class="w-6 h-6 opacity-30 mb-2"></i>
+                    <span id="fileNameDisplay" class="text-[8px] opacity-40 uppercase">Pilih File</span>
+                    <input id="fileInput" type="file" accept="image/*,video/*" class="hidden" onchange="handleFileSelect(this)">
+                </label>
+                <button onclick="processUpload()" class="w-full bg-green-300 text-black font-black py-3 rounded-xl text-[9px]">Simpan</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const SECRET_KEY = "060312060214";
+        let appState = JSON.parse(localStorage.getItem('ceriwis_posts')) || [];
+        let registeredUser = JSON.parse(localStorage.getItem('ceriwis_auth')) || null;
+        let selectedFileBase64 = null, selectedFileType = null, currentCategory = null, videoObserver = null;
+        
+        let activePostId = null;
+        let activeReplyId = null;
+        let expandedReplies = new Set();
+
+        window.onload = () => {
+            lucide.createIcons();
+            initVideoObserver();
+            setTimeout(() => {
+                document.getElementById('booting').style.opacity = '0';
+                setTimeout(() => {
+                    document.getElementById('booting').style.display = 'none';
+                    checkAutoLogin();
+                }, 1000);
+            }, 2000);
+        };
+
+        function initVideoObserver() {
+            videoObserver = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    const video = entry.target;
+                    if (entry.isIntersecting) video.play().catch(() => {});
+                    else video.pause();
+                });
+            }, { threshold: 0.6 });
+        }
+
+        function showNotif(msg) {
+            const notif = document.getElementById('notification');
+            document.getElementById('notifMessage').innerText = msg;
+            notif.classList.add('show-notif');
+            setTimeout(() => { notif.classList.remove('show-notif'); }, 3000);
+        }
+
+        function checkAutoLogin() {
+            if (registeredUser && registeredUser.name) startApp();
+            else document.getElementById('registration').classList.remove('hidden');
+        }
+
+        function processLogin() {
+            const name = document.getElementById('userNameInput').value.trim();
+            const pass = document.getElementById('passCodeInput').value.trim();
+            if (name.length >= 2 && pass === SECRET_KEY) {
+                registeredUser = { name: name };
+                localStorage.setItem('ceriwis_auth', JSON.stringify(registeredUser));
+                document.getElementById('registration').classList.add('hidden');
+                startApp();
+            } else document.getElementById('errorMessage').classList.remove('hidden');
+        }
+
+        function startApp() {
+            document.getElementById('userWelcome').innerText = `ID: ${registeredUser.name}`;
+            document.getElementById('app').classList.remove('hidden');
+            setTimeout(() => document.getElementById('app').classList.add('opacity-100'), 50);
+            lucide.createIcons();
+        }
+
+        function openFeed(cat) {
+            currentCategory = cat;
+            document.getElementById('category-view').classList.add('hidden');
+            document.getElementById('feed-view').classList.remove('hidden');
+            document.getElementById('backBtn').classList.remove('hidden');
+            document.getElementById('mainTitle').innerText = cat;
+            renderPosts();
+        }
+
+        function goBack() {
+            document.querySelectorAll('video').forEach(v => v.pause());
+            document.getElementById('category-view').classList.remove('hidden');
+            document.getElementById('feed-view').classList.add('hidden');
+            document.getElementById('backBtn').classList.add('hidden');
+            document.getElementById('mainTitle').innerText = "Keluarga Ceriwis";
+            currentCategory = null;
+            lucide.createIcons();
+        }
+
+        function openComments(postId) {
+            activePostId = postId;
+            activeReplyId = null;
+            cancelReply();
+            renderComments();
+            document.getElementById('commentModal').classList.remove('hidden');
+        }
+
+        function closeComments() {
+            document.getElementById('commentModal').classList.add('hidden');
+            activePostId = null;
+        }
+
+        function setReply(commentId, userName) {
+            activeReplyId = commentId;
+            document.getElementById('replyTargetName').innerText = userName;
+            document.getElementById('replyingIndicator').classList.remove('hidden');
+            document.getElementById('commentInput').focus();
+        }
+
+        function cancelReply() {
+            activeReplyId = null;
+            document.getElementById('replyingIndicator').classList.add('hidden');
+        }
+
+        function toggleCommentLike(postId, commentId) {
+            const post = appState.find(p => p.id === postId);
+            const findAndLike = (comments) => {
+                for (let c of comments) {
+                    if (c.id === commentId) {
+                        const idx = c.likes.indexOf(registeredUser.name);
+                        if (idx === -1) c.likes.push(registeredUser.name);
+                        else c.likes.splice(idx, 1);
+                        return true;
+                    }
+                    if (c.replies && findAndLike(c.replies)) return true;
+                }
+                return false;
+            };
+            findAndLike(post.comments);
+            localStorage.setItem('ceriwis_posts', JSON.stringify(appState));
+            renderComments();
+        }
+
+        function toggleReplies(commentId) {
+            if (expandedReplies.has(commentId)) expandedReplies.delete(commentId);
+            else expandedReplies.add(commentId);
+            renderComments();
+        }
+
+        function postComment() {
+            const text = document.getElementById('commentInput').value.trim();
+            if (!text) return;
+            const post = appState.find(p => p.id === activePostId);
+            const newComment = {
+                id: Date.now(), user: registeredUser.name, text: text,
+                likes: [], replies: []
+            };
+            if (activeReplyId) {
+                const findAndAddReply = (comments) => {
+                    for (let c of comments) {
+                        if (c.id === activeReplyId) {
+                            c.replies.push(newComment);
+                            expandedReplies.add(c.id);
+                            return true;
+                        }
+                        if (c.replies && findAndAddReply(c.replies)) return true;
+                    }
+                    return false;
+                };
+                findAndAddReply(post.comments);
+            } else post.comments.push(newComment);
+
+            localStorage.setItem('ceriwis_posts', JSON.stringify(appState));
+            document.getElementById('commentInput').value = '';
+            cancelReply();
+            renderComments();
+            renderPosts();
+        }
+
+        function renderComments() {
+            const post = appState.find(p => p.id === activePostId);
+            const container = document.getElementById('commentsList');
+            container.innerHTML = '';
+            const createCommentHTML = (c, isReply = false) => {
+                const isLiked = c.likes.includes(registeredUser.name);
+                const hasReplies = c.replies && c.replies.length > 0;
+                const isExpanded = expandedReplies.has(c.id);
+                return `
+                    <div class="${isReply ? 'comment-reply' : ''} mb-4">
+                        <div class="flex gap-3 items-start">
+                            <div class="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center font-black text-[10px] text-green-300">${c.user[0]}</div>
+                            <div class="flex-1">
+                                <div class="flex justify-between items-start">
+                                    <h4 class="text-[9px] font-black uppercase text-green-300">${c.user}</h4>
+                                    <button onclick="toggleCommentLike(${activePostId}, ${c.id})">
+                                        <i data-lucide="heart" class="w-3 h-3 ${isLiked ? 'heart-active' : 'opacity-20'}"></i>
+                                    </button>
+                                </div>
+                                <p class="text-[10px] text-white/80 mt-1">${c.text}</p>
+                                <div class="flex gap-4 mt-2">
+                                    <button onclick="setReply(${c.id}, '${c.user}')" class="text-[8px] font-bold uppercase opacity-40">Balas</button>
+                                    ${c.likes.length > 0 ? `<span class="text-[8px] font-bold text-green-300">${c.likes.length} Love</span>` : ''}
+                                </div>
+                                ${hasReplies ? `
+                                    <button onclick="toggleReplies(${c.id})" class="text-[8px] font-bold text-green-300/60 uppercase mt-3 flex items-center gap-1">
+                                        ${isExpanded ? 'Sembunyikan' : `Lihat ${c.replies.length} Balasan`}
+                                        <i data-lucide="${isExpanded ? 'chevron-up' : 'chevron-down'}" class="w-2 h-2"></i>
+                                    </button>
+                                ` : ''}
+                                ${isExpanded ? `<div class="mt-4 space-y-4">${c.replies.map(r => createCommentHTML(r, true)).join('')}</div>` : ''}
+                            </div>
+                        </div>
+                    </div>`;
+            };
+            if (post.comments.length === 0) container.innerHTML = '<div class="text-center opacity-20 py-10"><p class="text-[8px] uppercase font-bold tracking-widest">Belum ada obrolan...</p></div>';
+            else post.comments.forEach(c => container.innerHTML += createCommentHTML(c));
+            lucide.createIcons();
+        }
+
+        function toggleLike(postId) {
+            const post = appState.find(p => p.id === postId);
+            const idx = post.likes.indexOf(registeredUser.name);
+            if (idx === -1) post.likes.push(registeredUser.name);
+            else post.likes.splice(idx, 1);
+            localStorage.setItem('ceriwis_posts', JSON.stringify(appState));
+            renderPosts();
+        }
+
+        function openUpload() { document.getElementById('uploadModal').classList.remove('hidden'); }
+        function closeUpload() { document.getElementById('uploadModal').classList.add('hidden'); }
+
+        function handleFileSelect(input) {
+            const file = input.files[0];
+            if (!file) return;
+            selectedFileType = file.type.startsWith('video') ? 'video' : 'image';
+            document.getElementById('fileNameDisplay').innerText = file.name;
+            const reader = new FileReader();
+            reader.onload = (e) => selectedFileBase64 = e.target.result;
+            reader.readAsDataURL(file);
+        }
+
+        function processUpload() {
+            const title = document.getElementById('uploadTitle').value.trim();
+            if (!title || !selectedFileBase64) return;
+            let targetCategory = currentCategory || "Acara Lainnya";
+            const lowerTitle = title.toLowerCase();
+            if (lowerTitle.includes('ziarah')) targetCategory = 'Ziarah';
+            else if (lowerTitle.includes('fitri')) targetCategory = 'Idul Fitri';
+            else if (lowerTitle.includes('adha') || lowerTitle.includes('kurban') || lowerTitle.includes('sate')) targetCategory = 'Idul Adha';
+            else if (lowerTitle.includes('tiktok')) targetCategory = 'Tiktokan';
+
+            appState.unshift({
+                id: Date.now(), category: targetCategory, type: selectedFileType, url: selectedFileBase64,
+                caption: title, uploader: registeredUser.name, likes: [], comments: []
+            });
+            localStorage.setItem('ceriwis_posts', JSON.stringify(appState));
+            closeUpload();
+            showNotif(`Terupload!`);
+            openFeed(targetCategory);
+        }
+
+        function openMenu(postId) {
+            const post = appState.find(p => p.id === postId);
+            const menuContent = document.getElementById('menuContent');
+            menuContent.innerHTML = '';
+            const downloadBtn = document.createElement('button');
+            downloadBtn.className = 'menu-btn text-white'; downloadBtn.innerText = 'Download';
+            downloadBtn.onclick = () => {
+                const link = document.createElement('a');
+                link.href = post.url; link.download = `ceriwis_${post.id}.${post.type === 'video' ? 'mp4' : 'jpg'}`;
+                link.click(); closeMenu();
+            };
+            menuContent.appendChild(downloadBtn);
+            if (post.type === 'video') {
+                [0.5, 1, 1.5, 2].forEach(s => {
+                    const b = document.createElement('button');
+                    b.className = 'menu-btn text-green-300'; b.innerText = `${s}x Speed`;
+                    b.onclick = () => { document.getElementById(`video-${postId}`).playbackRate = s; closeMenu(); };
+                    menuContent.appendChild(b);
+                });
+            }
+            document.getElementById('menuModal').classList.remove('hidden');
+        }
+        function closeMenu() { document.getElementById('menuModal').classList.add('hidden'); }
+
+        function toggleMute(postId) {
+            const video = document.getElementById(`video-${postId}`);
+            video.muted = !video.muted;
+            document.getElementById(`mute-btn-${postId}`).innerHTML = video.muted ? '<i data-lucide="volume-x" class="w-4 h-4"></i>' : '<i data-lucide="volume-2" class="w-4 h-4"></i>';
+            lucide.createIcons();
+        }
+
+        function handleProgress(postId) {
+            const video = document.getElementById(`video-${postId}`);
+            const progress = document.getElementById(`progress-${postId}`);
+            if (video && progress) progress.style.width = `${(video.currentTime / video.duration) * 100}%`;
+        }
+
+        function scrub(e, postId) {
+            const video = document.getElementById(`video-${postId}`);
+            video.currentTime = (e.offsetX / e.currentTarget.offsetWidth) * video.duration;
+        }
+
+        function renderPosts() {
+            const container = document.getElementById('posts-container');
+            container.innerHTML = '';
+            const filtered = appState.filter(p => p.category === currentCategory);
+            filtered.forEach(post => {
+                const isLiked = post.likes.includes(registeredUser.name);
+                const postEl = document.createElement('div');
+                postEl.className = "insta-post";
+                let mediaContent = post.type === 'video' ? `
+                    <div class="post-media-container">
+                        <video id="video-${post.id}" src="${post.url}" muted loop playsinline class="post-media" ontimeupdate="handleProgress(${post.id})"></video>
+                        <div class="video-controls">
+                            <div class="progress-bar" onclick="scrub(event, ${post.id})"><div id="progress-${post.id}" class="progress-filled"></div></div>
+                            <button id="mute-btn-${post.id}" onclick="toggleMute(${post.id})" class="text-white"><i data-lucide="volume-x" class="w-4 h-4"></i></button>
+                        </div>
+                    </div>` : `<img src="${post.url}" class="post-media">`;
+                postEl.innerHTML = `
+                    <div class="p-4 flex justify-between items-center">
+                        <div class="flex items-center gap-2">
+                            <div class="w-6 h-6 rounded-full bg-green-300 text-black flex items-center justify-center font-black text-[8px] uppercase">${post.uploader[0]}</div>
+                            <span class="text-[9px] font-bold uppercase text-green-300">${post.uploader}</span>
+                        </div>
+                        <button onclick="openMenu(${post.id})" class="opacity-40"><i data-lucide="more-horizontal" class="w-5 h-5"></i></button>
+                    </div>
+                    ${mediaContent}
+                    <div class="p-4">
+                        <div class="flex gap-4 mb-2">
+                            <button onclick="toggleLike(${post.id})"><i data-lucide="heart" class="w-5 h-5 ${isLiked ? 'heart-active' : ''}"></i></button>
+                            <button onclick="openComments(${post.id})"><i data-lucide="message-circle" class="w-5 h-5"></i></button>
+                            <i data-lucide="send" class="w-5 h-5 opacity-40"></i>
+                        </div>
+                        <p class="text-[8px] font-bold mb-1 uppercase tracking-tighter">${post.likes.length} SUKA</p>
+                        <p class="text-[10px]"><span class="font-bold mr-2 text-green-300">${post.uploader}</span>${post.caption}</p>
+                        <button onclick="openComments(${post.id})" class="text-[8px] font-bold opacity-30 uppercase mt-2">Lihat semua ${post.comments.length} komentar</button>
+                    </div>`;
+                container.appendChild(postEl);
+                if (post.type === 'video') videoObserver.observe(postEl.querySelector('video'));
+            });
+            lucide.createIcons();
+        }
+    </script>
+</body>
+</html>
